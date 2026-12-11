@@ -1,0 +1,104 @@
+import { test, expect } from "@playwright/test";
+
+test("layout, assets, real content and navigation", async ({
+  page,
+}, testInfo) => {
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  page.on("response", (response) => {
+    if (response.url().includes("/_next/static/") && response.status() >= 400)
+      errors.push(`Asset ${response.status()}`);
+  });
+  await page.goto("/", { waitUntil: "networkidle" });
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    "Engineer theExtraordinary.",
+  );
+  expect(
+    await page
+      .locator("body")
+      .evaluate((el) => getComputedStyle(el).backgroundColor),
+  ).toBe("rgb(7, 11, 19)");
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= window.innerWidth,
+    ),
+  ).toBe(true);
+  await expect(
+    page.locator('a[href="https://github.com/NineTon9/.github"]'),
+  ).toHaveCount(0);
+  for (const login of [
+    "Ravindu200324511398",
+    "achinthailusha",
+    "dinuka03",
+    "Dulmina03",
+    "sisurunavod123-tech",
+  ])
+    await expect(
+      page.locator(`a[href="https://github.com/${login}"]`),
+    ).toHaveCount(1);
+  const brokenAnchors = await page.locator('a[href^="#"]').evaluateAll(links => links.map(link => link.getAttribute("href")!.slice(1)).filter(id => !document.getElementById(id)));
+  expect(brokenAnchors).toEqual([]);
+  await expect(page.locator('.about-statement > p')).toContainText('name. A shared commitment to');
+  const toggle = page.getByRole("button", { name: "Open navigation" });
+  const nav = page.getByRole("navigation", { name: "Main navigation" });
+  if (testInfo.project.name !== "desktop") {
+    await expect(nav).toBeHidden();
+    await toggle.click();
+    await expect(nav).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(nav).toBeHidden();
+    await expect(toggle).toBeFocused();
+    await toggle.click();
+    const menuBox = await nav.boundingBox();
+    expect(menuBox).not.toBeNull();
+    await page.mouse.click(10, menuBox!.y + menuBox!.height + 20);
+    await expect(nav).toBeHidden();
+    await toggle.click();
+  }
+  await nav.getByRole("link", { name: "Projects", exact: true }).click();
+  await expect(page).toHaveURL(/#projects$/);
+  await expect(page.locator("#projects")).toBeFocused();
+  if (testInfo.project.name !== "desktop") await expect(nav).toBeHidden();
+  for (const id of ["about", "divisions", "projects", "team", "values"]) {
+    await page.locator(`#${id}`).scrollIntoViewIfNeeded();
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= window.innerWidth,
+      ),
+    ).toBe(true);
+  }
+  expect(errors).toEqual([]);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/", { waitUntil: "networkidle" });
+  await page.screenshot({
+    path: testInfo.outputPath("layout.png"),
+    fullPage: true,
+  });
+});
+
+test("reduced motion and preview indexing", async ({ page, request }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  expect(
+    await page
+      .locator("html")
+      .evaluate((el) => getComputedStyle(el).scrollBehavior),
+  ).toBe("auto");
+  expect(
+    await page
+      .locator(".ring-one")
+      .evaluate((el) => getComputedStyle(el).animationName),
+  ).toBe("none");
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
+    "content",
+    "noindex, nofollow",
+  );
+  const robots = await request.get("/robots.txt");
+  expect(await robots.text()).toContain("Disallow: /");
+  const sitemap = await request.get("/sitemap.xml");
+  expect(sitemap.ok()).toBe(true);
+  expect(await sitemap.text()).not.toContain("<loc>");
+  const social = await request.get("/opengraph-image");
+  expect(social.ok()).toBe(true);
+  expect(social.headers()["content-type"]).toContain("image/png");
+});
