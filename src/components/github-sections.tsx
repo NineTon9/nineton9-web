@@ -39,7 +39,7 @@ export async function Projects() {
             <div className="code-line line-one" />
             <div className="code-line line-two" />
             <div className="code-line line-three" />
-            <span className="project-art-label">NINETAN9 · OPEN SOURCE</span>
+            <span className="project-art-label">NINETON9 · OPEN SOURCE</span>
           </div>
           <div className="project-content">
             <div className="project-title">

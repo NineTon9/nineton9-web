@@ -169,7 +169,7 @@ export default function Home() {
             </SectionHeading>
             <div className="about-grid">
               <div className="about-statement">
-                <span className="small-label">WE ARE NINETAN9</span>
+                <span className="small-label">WE ARE NINETON9</span>
                 <p>
                   More than a name.{" "}
                   <br />A shared commitment{" "}
@@ -183,7 +183,7 @@ export default function Home() {
               </div>
               <div className="about-copy">
                 <p>
-                  NineTan9 is an engineering community established in 2026,
+                  NineTon9 is an engineering community established in 2026,
                   bringing people together around a simple belief: great work
                   grows from shared knowledge, thoughtful engineering, and a
                   sense of purpose.
@@ -279,7 +279,7 @@ export default function Home() {
                 title="Built by people. Powered by curiosity."
               >
                 <p>
-                  Meet the minds behind NineTan9.
+                  Meet the minds behind NineTon9.
                   <br />
                   Individual perspectives. Shared possibilities.
                 </p>
@@ -329,7 +329,7 @@ export default function Home() {
               Let’s build together <GitBranch size={18} />
             </ExternalLink>
             <span className="cta-coordinate">
-              NINETAN9 / SRI LANKA / EST. 2026
+              NINETON9 / SRI LANKA / EST. 2026
             </span>
           </Reveal>
         </section>
@@ -349,7 +349,7 @@ export default function Home() {
           </nav>
         </div>
         <div className="footer-bottom">
-          <p>© 2026 NineTan9 Community.</p>
+          <p>© 2026 NineTon9 Community.</p>
           <p>
             From Sri Lanka, with purpose. <span className="status-dot" />
           </p>

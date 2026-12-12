@@ -4,44 +4,44 @@ import { productionOrigin } from "@/lib/site";
 const origin = productionOrigin();
 
 const description =
-  "NineTan9 is an engineering community established in 2026 in Sri Lanka. Build with purpose. Engineer with precision. Grow together.";
+  "NineTon9 is an engineering community established in 2026 in Sri Lanka. Build with purpose. Engineer with precision. Grow together.";
 export const metadata: Metadata = {
-  metadataBase: new URL(origin || "http://localhost:3000"),
-  title: "NineTan9 Community — Engineer the Extraordinary.",
+  metadataBase: new URL(origin),
+  title: "NineTon9 Community — Engineer the Extraordinary.",
   description,
-  alternates: origin ? { canonical: `${origin}/` } : undefined,
-  applicationName: "NineTan9 Community",
+  alternates: { canonical: `${origin}/` },
+  applicationName: "NineTon9 Community",
   keywords: [
-    "NineTan9",
+    "NineTon9",
     "engineering community",
     "Sri Lanka",
     "open source",
     "software engineering",
   ],
   openGraph: {
-    title: "NineTan9 — Engineer the Extraordinary.",
+    title: "NineTon9 — Engineer the Extraordinary.",
     description,
-    siteName: "NineTan9 Community",
+    siteName: "NineTon9 Community",
     locale: "en_US",
     type: "website",
-    url: origin || undefined,
+    url: `${origin}/`,
     images: [
       {
         url: "/opengraph-image",
         width: 1200,
         height: 630,
-        alt: "NineTan9 — Engineer the Extraordinary.",
+        alt: "NineTon9 — Engineer the Extraordinary.",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
     images: ["/opengraph-image"],
-    title: "NineTan9 — Engineer the Extraordinary.",
+    title: "NineTon9 — Engineer the Extraordinary.",
     description,
   },
-  robots: { index: Boolean(origin), follow: Boolean(origin) },
-  icons: { icon: "/brand/ninetan9-original.jpg", apple: "/brand/ninetan9-original.jpg" },
+  robots: { index: false, follow: false },
+  icons: { icon: "/brand/nineton9-original.jpg", apple: "/brand/nineton9-original.jpg" },
 };
 export default function RootLayout({
   children,

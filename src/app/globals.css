@@ -165,7 +165,7 @@ section[id] {
   font-weight: 600;
 }
 .eyebrow > span:first-child:not(.status-dot) {
-  color: #557ab5;
+  color: #5b82c1;
 }
 .status-dot {
   display: inline-block;
@@ -223,13 +223,13 @@ section[id] {
   transform: translateY(-2px);
 }
 .button-primary {
-  background: #3972ef;
+  background: #3568d8;
   color: white;
   border: 1px solid #658fff;
   box-shadow: 0 3px 22px #3972ef1f;
 }
 .button-primary:hover {
-  background: #4c80f5;
+  background: #3568d8;
 }
 .button-secondary {
   background: #10172580;

@@ -3,7 +3,7 @@ export function Orbital() {
   return (
     <div className="orbital" aria-hidden="true">
       <div className="orbital-grid" />
-      <span className="orbit-caption top">SYSTEM / NINETAN9</span>
+      <span className="orbit-caption top">SYSTEM / NINETON9</span>
       <span className="orbit-cross cross-one">+</span>
       <span className="orbit-cross cross-two">+</span>
       <div className="orbit-glow" />

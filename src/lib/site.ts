@@ -1,6 +1,7 @@
-/** Set SITE_URL only after the production origin is confirmed. */
-export function productionOrigin(value = process.env.SITE_URL): string | null {
-  if (!value) return null;
+/** Confirmed production origin; never infer canonical URLs from preview hosts. */
+export const PRODUCTION_ORIGIN = "https://nineton9-web.vercel.app";
+
+export function productionOrigin(value = process.env.SITE_URL || PRODUCTION_ORIGIN): string {
   try {
     const url = new URL(value);
     if (
