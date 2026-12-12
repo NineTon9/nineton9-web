@@ -1,11 +1,11 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { ImageResponse } from "next/og";
-export const alt = "NineTan9 Community — Engineer the Extraordinary.";
+export const alt = "NineTon9 Community — Engineer the Extraordinary.";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 export default async function Image() {
-  const logo = await readFile(join(process.cwd(), "public/brand/ninetan9-original.jpg"));
+  const logo = await readFile(join(process.cwd(), "public/brand/nineton9-original.jpg"));
   const source = `data:image/jpeg;base64,${logo.toString("base64")}`;
   return new ImageResponse(
     <div
@@ -34,7 +34,7 @@ export default async function Image() {
           marginBottom: 45,
         }}
       >
-        NINETAN9 / ENGINEERING COMMUNITY
+        NINETON9 / ENGINEERING COMMUNITY
       </div>
       <div style={{ fontSize: 68, letterSpacing: -4 }}>Engineer the</div>
       <div style={{ fontSize: 68, letterSpacing: -4, color: "#8fb1ff" }}>

@@ -9,7 +9,6 @@ export function Brand({ onNavigate }: { onNavigate?: () => void }) {
     <a
       className="brand"
       href="#home"
-      aria-label="NineTan9 home"
       onClick={onNavigate}
     >
       {logo?.startsWith("/") && !logo.startsWith("//") ? (
@@ -25,7 +24,7 @@ export function Brand({ onNavigate }: { onNavigate?: () => void }) {
         <BrandEmblem />
       )}
       <span>
-        NineTan<span className="brand-nine">9</span>
+        NineTon<span className="brand-nine">9</span>
         <small>ENGINEERING COMMUNITY</small>
       </span>
     </a>

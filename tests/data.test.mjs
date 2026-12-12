@@ -87,7 +87,7 @@ test("profile data only accepts the GitHub avatar host", async () => {
 });
 test("SEO uses a confirmed HTTPS origin and rejects unsafe or ambiguous URLs", () => {
   const { api } = load("src/lib/site.ts");
-  assert.equal(api.productionOrigin(), null);
+  assert.equal(api.productionOrigin(), "https://nineton9-web.vercel.app");
   assert.equal(
     api.productionOrigin("https://example.com/"),
     "https://example.com",

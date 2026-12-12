@@ -76,7 +76,7 @@ test("layout, assets, real content and navigation", async ({
   });
 });
 
-test("reduced motion and preview indexing", async ({ page, request }) => {
+test("reduced motion and prepared SEO with indexing blocked", async ({ page, request }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
   expect(
@@ -95,9 +95,23 @@ test("reduced motion and preview indexing", async ({ page, request }) => {
   );
   const robots = await request.get("/robots.txt");
   expect(await robots.text()).toContain("Disallow: /");
+  expect(await robots.text()).toContain("Sitemap: https://nineton9-web.vercel.app/sitemap.xml");
   const sitemap = await request.get("/sitemap.xml");
   expect(sitemap.ok()).toBe(true);
-  expect(await sitemap.text()).not.toContain("<loc>");
+  expect(await sitemap.text()).toContain("<loc>https://nineton9-web.vercel.app/</loc>");
+  expect(new URL((await page.locator('link[rel="canonical"]').getAttribute("href"))!).href).toBe("https://nineton9-web.vercel.app/");
+  expect(new URL((await page.locator('meta[property="og:url"]').getAttribute("content"))!).href).toBe("https://nineton9-web.vercel.app/");
+  for (const selector of ['meta[property="og:image"]', 'meta[name="twitter:image"]']) {
+    const imageUrl = new URL((await page.locator(selector).getAttribute("content"))!);
+    expect(imageUrl.origin).toBe("https://nineton9-web.vercel.app");
+    expect(imageUrl.pathname).toBe("/opengraph-image");
+    const imageResponse = await request.get(`${imageUrl.pathname}${imageUrl.search}`);
+    expect(imageResponse.ok()).toBe(true);
+  }
+  const icon = await request.get(await page.locator('link[rel="icon"]').getAttribute("href") || "");
+  expect(icon.ok()).toBe(true);
+  expect(icon.headers()["content-type"]).toContain("image/jpeg");
+  await expect(page.locator(".hero-emblem img")).toHaveJSProperty("naturalWidth", 460);
   const social = await request.get("/opengraph-image");
   expect(social.ok()).toBe(true);
   expect(social.headers()["content-type"]).toContain("image/png");
