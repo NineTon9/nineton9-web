@@ -76,7 +76,7 @@ test("layout, assets, real content and navigation", async ({
   });
 });
 
-test("reduced motion and prepared SEO with indexing blocked", async ({ page, request }) => {
+test("reduced motion and SEO launch configuration", async ({ page, request }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
   expect(
@@ -91,16 +91,28 @@ test("reduced motion and prepared SEO with indexing blocked", async ({ page, req
   ).toBe("none");
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
     "content",
-    "noindex, nofollow",
+    "index, follow",
   );
   const robots = await request.get("/robots.txt");
-  expect(await robots.text()).toContain("Disallow: /");
+  expect(await robots.text()).toContain("Allow: /");
+  expect(await robots.text()).not.toContain("Disallow:");
   expect(await robots.text()).toContain("Sitemap: https://nineton9-web.vercel.app/sitemap.xml");
   const sitemap = await request.get("/sitemap.xml");
   expect(sitemap.ok()).toBe(true);
   expect(await sitemap.text()).toContain("<loc>https://nineton9-web.vercel.app/</loc>");
   expect(new URL((await page.locator('link[rel="canonical"]').getAttribute("href"))!).href).toBe("https://nineton9-web.vercel.app/");
   expect(new URL((await page.locator('meta[property="og:url"]').getAttribute("content"))!).href).toBe("https://nineton9-web.vercel.app/");
+  expect((await page.locator('meta[name="robots"]').getAttribute("content"))).toBe("index, follow");
+  const jsonLd = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent())!);
+  expect(jsonLd).toMatchObject({
+    "@type": "Organization",
+    name: "NineTon9",
+    url: "https://nineton9-web.vercel.app",
+    logo: "https://nineton9-web.vercel.app/brand/nineton9-original.jpg",
+    sameAs: ["https://github.com/NineTon9"],
+    slogan: "Engineer the Extraordinary.",
+  });
+  expect((await request.get("/")).headers()["x-robots-tag"]).toBeUndefined();
   for (const selector of ['meta[property="og:image"]', 'meta[name="twitter:image"]']) {
     const imageUrl = new URL((await page.locator(selector).getAttribute("content"))!);
     expect(imageUrl.origin).toBe("https://nineton9-web.vercel.app");
