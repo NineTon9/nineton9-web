@@ -40,15 +40,36 @@ export const metadata: Metadata = {
     title: "NineTon9 — Engineer the Extraordinary.",
     description,
   },
-  robots: { index: false, follow: false },
+  robots: { index: true, follow: true },
   icons: { icon: "/brand/nineton9-original.jpg", apple: "/brand/nineton9-original.jpg" },
 };
+const organizationJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  "@id": `${origin}/#organization`,
+  name: "NineTon9",
+  description:
+    "Engineer the Extraordinary. A student-led developer collective building meaningful technology through innovation, engineering and collaboration.",
+  url: origin,
+  logo: `${origin}/brand/nineton9-original.jpg`,
+  sameAs: ["https://github.com/NineTon9"],
+  slogan: "Engineer the Extraordinary.",
+};
+
 export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en">
-      <body>{children}</body>
+      <body>
+        {children}
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(organizationJsonLd).replace(/</g, "\\u003c"),
+          }}
+        />
+      </body>
     </html>
   );
 }
