@@ -8,6 +8,11 @@ updates:
       time: '03:00'
       timezone: Asia/Colombo
     open-pull-requests-limit: 5
+    # Revisit after the Next.js ESLint stack supports newer TypeScript majors.
+    ignore:
+      - dependency-name: typescript
+        update-types:
+          - version-update:semver-major
   - package-ecosystem: github-actions
     directory: /
     schedule:
