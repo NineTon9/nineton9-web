@@ -1,0 +1,76 @@
+name: Vercel CLI Deployment Request
+
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: Deployment target (manual only; production also requires environment approval)
+        required: true
+        type: choice
+        options:
+          - preview
+          - production
+
+permissions:
+  contents: read
+
+concurrency:
+  group: vercel-${{ inputs.target }}
+  cancel-in-progress: false
+
+jobs:
+  checks:
+    name: Website CI
+    if: github.ref == 'refs/heads/main'
+    uses: NineTon9/automation/.github/workflows/node-ci.yml@87417eb6e925f3ef3e61329195636cbd9eb191d9
+
+  deploy:
+    name: Deploy verified main to Vercel
+    needs: checks
+    if: github.ref == 'refs/heads/main' && (inputs.target == 'preview' || inputs.target == 'production')
+    runs-on: ubuntu-24.04
+    environment:
+      name: ${{ inputs.target == 'production' && 'vercel-production' || 'vercel-preview' }}
+    steps:
+      - name: Check out the exact CI-verified commit
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: true
+
+      - name: Set up Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 22
+
+      - name: Verify commit is still current main and indexing remains blocked
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch --no-tags origin main
+          test "$GITHUB_SHA" = "$(git rev-parse origin/main)"
+          grep -Eq 'robots: \{ index: false, follow: false \}' src/app/layout.tsx
+          grep -Fq 'disallow: "/"' src/app/robots.ts
+
+      - name: Link project, pull environment, build, and deploy prebuilt output
+        env:
+          DEPLOY_TARGET: ${{ inputs.target }}
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "$VERCEL_TOKEN"
+          test -n "$VERCEL_ORG_ID"
+          test -n "$VERCEL_PROJECT_ID"
+          mkdir -p .vercel
+          node -e 'require("node:fs").writeFileSync(".vercel/project.json", JSON.stringify({orgId: process.env.VERCEL_ORG_ID, projectId: process.env.VERCEL_PROJECT_ID}) + "\n", {mode: 0o600})'
+          npx --yes vercel@59.3.0 pull --yes --environment="$DEPLOY_TARGET" --token="$VERCEL_TOKEN"
+          if [[ "$DEPLOY_TARGET" == "production" ]]; then
+            npx --yes vercel@59.3.0 build --prod --token="$VERCEL_TOKEN"
+            npx --yes vercel@59.3.0 deploy --prebuilt --prod --token="$VERCEL_TOKEN"
+          else
+            npx --yes vercel@59.3.0 build --token="$VERCEL_TOKEN"
+            npx --yes vercel@59.3.0 deploy --prebuilt --token="$VERCEL_TOKEN"
+          fi
