@@ -89,20 +89,29 @@ test("reduced motion and SEO launch configuration", async ({ page, request }) =>
       .locator(".ring-one")
       .evaluate((el) => getComputedStyle(el).animationName),
   ).toBe("none");
+  const indexingEnabled = process.env.SITE_ROBOTS_INDEX !== "false";
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
     "content",
-    "index, follow",
+    indexingEnabled ? "index, follow" : "noindex, nofollow",
   );
   const robots = await request.get("/robots.txt");
-  expect(await robots.text()).toContain("Allow: /");
-  expect(await robots.text()).not.toContain("Disallow:");
+  const robotsText = await robots.text();
+  if (indexingEnabled) {
+    expect(robotsText).toContain("Allow: /");
+    expect(robotsText).not.toContain("Disallow:");
+  } else {
+    expect(robotsText).toContain("Disallow: /");
+    expect(robotsText).not.toContain("Allow:");
+  }
   expect(await robots.text()).toContain("Sitemap: https://nineton9-web.vercel.app/sitemap.xml");
   const sitemap = await request.get("/sitemap.xml");
   expect(sitemap.ok()).toBe(true);
   expect(await sitemap.text()).toContain("<loc>https://nineton9-web.vercel.app/</loc>");
   expect(new URL((await page.locator('link[rel="canonical"]').getAttribute("href"))!).href).toBe("https://nineton9-web.vercel.app/");
   expect(new URL((await page.locator('meta[property="og:url"]').getAttribute("content"))!).href).toBe("https://nineton9-web.vercel.app/");
-  expect((await page.locator('meta[name="robots"]').getAttribute("content"))).toBe("index, follow");
+  expect((await page.locator('meta[name="robots"]').getAttribute("content"))).toBe(
+    indexingEnabled ? "index, follow" : "noindex, nofollow",
+  );
   const jsonLd = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent())!);
   expect(jsonLd).toMatchObject({
     "@type": "Organization",

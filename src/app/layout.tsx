@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 import { productionOrigin } from "@/lib/site";
 const origin = productionOrigin();
+const indexingEnabled = process.env.SITE_ROBOTS_INDEX !== "false";
 
 const description =
   "NineTon9 is an engineering community established in 2026 in Sri Lanka. Build with purpose. Engineer with precision. Grow together.";
@@ -40,7 +41,7 @@ export const metadata: Metadata = {
     title: "NineTon9 — Engineer the Extraordinary.",
     description,
   },
-  robots: { index: true, follow: true },
+  robots: { index: indexingEnabled, follow: indexingEnabled },
   icons: { icon: "/brand/nineton9-original.jpg", apple: "/brand/nineton9-original.jpg" },
 };
 const organizationJsonLd = {
