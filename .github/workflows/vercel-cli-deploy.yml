@@ -10,6 +10,11 @@ on:
         options:
           - preview
           - production
+      confirm_public_indexing:
+        description: Confirm separately approved public indexing before a production deployment
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -27,7 +32,7 @@ jobs:
   deploy:
     name: Deploy verified main to Vercel
     needs: checks
-    if: github.ref == 'refs/heads/main' && (inputs.target == 'preview' || inputs.target == 'production')
+    if: github.ref == 'refs/heads/main' && (inputs.target == 'preview' || (inputs.target == 'production' && inputs.confirm_public_indexing))
     runs-on: ubuntu-24.04
     environment:
       name: ${{ inputs.target == 'production' && 'vercel-production' || 'vercel-preview' }}
@@ -43,18 +48,25 @@ jobs:
         with:
           node-version: 22
 
-      - name: Verify commit is still current main and indexing remains blocked
+      - name: Verify commit is current main and deployment target is explicitly allowed
+        env:
+          DEPLOY_TARGET: ${{ inputs.target }}
+          CONFIRM_PUBLIC_INDEXING: ${{ inputs.confirm_public_indexing }}
         shell: bash
         run: |
           set -euo pipefail
           git fetch --no-tags origin main
           test "$GITHUB_SHA" = "$(git rev-parse origin/main)"
-          grep -Eq 'robots: \{ index: false, follow: false \}' src/app/layout.tsx
-          grep -Fq 'disallow: "/"' src/app/robots.ts
+          grep -Fq 'process.env.SITE_ROBOTS_INDEX !== "false"' src/app/layout.tsx
+          grep -Fq 'process.env.SITE_ROBOTS_INDEX !== "false"' src/app/robots.ts
+          if [[ "$DEPLOY_TARGET" == "production" ]]; then
+            test "$CONFIRM_PUBLIC_INDEXING" == "true"
+          fi
 
       - name: Link project, pull environment, build, and deploy prebuilt output
         env:
           DEPLOY_TARGET: ${{ inputs.target }}
+          CONFIRM_PUBLIC_INDEXING: ${{ inputs.confirm_public_indexing }}
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
           VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
           VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
@@ -68,9 +80,9 @@ jobs:
           node -e 'require("node:fs").writeFileSync(".vercel/project.json", JSON.stringify({orgId: process.env.VERCEL_ORG_ID, projectId: process.env.VERCEL_PROJECT_ID}) + "\n", {mode: 0o600})'
           npx --yes vercel@59.3.0 pull --yes --environment="$DEPLOY_TARGET" --token="$VERCEL_TOKEN"
           if [[ "$DEPLOY_TARGET" == "production" ]]; then
-            npx --yes vercel@59.3.0 build --prod --token="$VERCEL_TOKEN"
+            SITE_ROBOTS_INDEX=true npx --yes vercel@59.3.0 build --prod --token="$VERCEL_TOKEN"
             npx --yes vercel@59.3.0 deploy --prebuilt --prod --token="$VERCEL_TOKEN"
           else
-            npx --yes vercel@59.3.0 build --token="$VERCEL_TOKEN"
+            SITE_ROBOTS_INDEX=false npx --yes vercel@59.3.0 build --token="$VERCEL_TOKEN"
             npx --yes vercel@59.3.0 deploy --prebuilt --token="$VERCEL_TOKEN"
           fi
